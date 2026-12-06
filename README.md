@@ -9,6 +9,9 @@ First-person and third-person, one highway north, no zombies.</p>
 <a href="https://aftermiles-avdh.surge.sh">
   <img src="https://img.shields.io/badge/%E2%96%B6%20PLAY%20NOW-Surge-c9a227?style=for-the-badge&logo=lightning&logoColor=white" height="40" alt="Play now">
 </a>
+<a href="https://avdh512.github.io/aftermiles/">
+  <img src="https://img.shields.io/badge/MIRROR-GitHub%20Pages-181717?style=for-the-badge&logo=github&logoColor=white" height="40" alt="GitHub Pages mirror">
+</a>
 <a href="https://github.com/Avdh512/aftermiles">
   <img src="https://img.shields.io/badge/SOURCE-GitHub-181717?style=for-the-badge&logo=github&logoColor=white" height="40" alt="Source">
 </a>
