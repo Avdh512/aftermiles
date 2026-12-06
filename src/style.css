@@ -340,6 +340,15 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   transition: color .16s ease, border-color .16s ease;
 }
 .menu-downloads a:hover { color: var(--amber-soft); border-color: var(--amber-soft); }
+.menu-live {
+  margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  font-family: var(--mono); font-size: 8px; letter-spacing: .12em; color: rgba(168,162,146,.5);
+}
+.menu-live a {
+  color: var(--amber-soft); text-decoration: none;
+  border-bottom: 1px solid rgba(201,162,39,.3); padding-bottom: 2px;
+}
+.menu-live a:hover { color: var(--paper); border-color: var(--paper); }
 
 .pause-screen {
   display: flex; align-items: center; justify-content: center;
