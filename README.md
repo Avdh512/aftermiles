@@ -18,6 +18,9 @@ First-person and third-person, one highway north, no zombies.</p>
 <a href="https://github.com/Avdh512/aftermiles/releases">
   <img src="https://img.shields.io/badge/DOWNLOAD-Releases-2ea44f?style=for-the-badge&logo=github&logoColor=white" height="40" alt="Releases">
 </a>
+<a href="https://aftermiles-old-avdh.surge.sh">
+  <img src="https://img.shields.io/badge/OLD%20VERSION-Surge-6b7280?style=for-the-badge&logo=lightning&logoColor=white" height="40" alt="Old version">
+</a>
 
 <br>
 
@@ -30,6 +33,8 @@ First-person and third-person, one highway north, no zombies.</p>
 <br><br>
 
 <a href="https://aftermiles-avdh.surge.sh"><b>Live</b></a> &nbsp;·&nbsp;
+<a href="https://avdh512.github.io/aftermiles/"><b>Mirror</b></a> &nbsp;·&nbsp;
+<a href="https://aftermiles-old-avdh.surge.sh"><b>Old version</b></a> &nbsp;·&nbsp;
 <a href="https://github.com/Avdh512/aftermiles"><b>Source</b></a> &nbsp;·&nbsp;
 <a href="https://github.com/Avdh512/aftermiles/releases"><b>Builds</b></a> &nbsp;·&nbsp;
 <a href="CREDITS.md"><b>Credits</b></a>
@@ -177,6 +182,14 @@ Open <http://127.0.0.1:5173>. A production build:
 ```bash
 npm run build
 ```
+
+## Two live builds
+
+| Build | Link |
+|---|---|
+| **Current** — third-person, cabin, weather, GIFs | https://aftermiles-avdh.surge.sh |
+| **Old version** — the earlier build, kept for reference | https://aftermiles-old-avdh.surge.sh |
+| **GitHub mirror** | https://avdh512.github.io/aftermiles/ |
 
 ## 📦 Downloads
 

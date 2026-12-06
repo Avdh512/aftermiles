@@ -1,0 +1,15 @@
+const list = await (await fetch('http://127.0.0.1:9224/json')).json();
+const t = list.find(x => x.type === 'page' && x.url.includes('5173'));
+const ws = new WebSocket(t.webSocketDebuggerUrl);
+await new Promise(r => ws.addEventListener('open', r, { once: true }));
+let id = 0; const p = new Map();
+ws.addEventListener('message', e => { const m = JSON.parse(e.data); if (m.id && p.has(m.id)) { p.get(m.id)(m); p.delete(m.id); } });
+const send = (method, params={}) => new Promise(res => { const i=++id; p.set(i,res); ws.send(JSON.stringify({id:i,method,params})); });
+await send('Page.enable');
+await new Promise(r=>setTimeout(r,9000));
+const st = await send('Runtime.evaluate',{expression:'({models:Object.keys(window.aftermiles?.game?.assets?.models||{}).length, loading:document.getElementById("loading")?.className, started:window.aftermiles?.game?.started})',returnByValue:true});
+const shot = await send('Page.captureScreenshot',{format:'png'});
+const fs = await import('node:fs');
+fs.writeFileSync('C:/Users/avdh/AppData/Local/Temp/opencode/headless-test.png', Buffer.from(shot.result.data,'base64'));
+console.log(JSON.stringify(st.result.result.value));
+ws.close();
