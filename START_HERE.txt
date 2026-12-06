@@ -1,0 +1,29 @@
+AFTERMILES
+==========
+
+1. Double-click PLAY_AFTERMILES.bat
+2. Your browser opens the game at http://127.0.0.1:5175
+3. Press START JOURNEY.
+
+If Windows asks about Node.js: the game only uses Node to serve the local
+files. Install Node.js from https://nodejs.org if it is not already installed.
+
+Controls:
+  W / Up       accelerate
+  S / Down     brake / reverse
+  A D / Left Right  steer
+  Space        handbrake
+  C            change camera
+  E            inspect MILO when stopped
+  M            radio
+  Esc          pause / close panel
+
+The 15 in-game tracks are original and are synthesised live by the game.
+The Spotify reference track is available through the official Spotify embed
+inside the radio; no copyrighted audio is included in this download.
+
+For development:
+  npm install
+  npm run dev
+
+See README.md for details and ATTRIBUTIONS.md for asset credits.

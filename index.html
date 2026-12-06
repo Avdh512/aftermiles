@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f120f" />
+  <meta name="description" content="AFTERMILES — a quiet road trip through a world that kept going." />
+  <title>AFTERMILES</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-wrap"></div>
+    <div class="cinema-vignette"></div>
+    <div class="film-grain"></div>
+    <div id="rain-overlay" class="rain-overlay"></div>
+    <div id="fade" class="fade"></div>
+
+    <!-- ============================================================ HUD -->
+    <div id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-top">
+        <div id="destination-card" class="destination-card glass">
+          <div class="hud-eyebrow"><span id="route-number">MILE 01 / 04</span><span class="hud-eyebrow-dot"></span><span>NEXT DESTINATION</span></div>
+          <div class="destination-row">
+            <div id="destination-name" class="destination-name">Old Village</div>
+            <div id="destination-distance" class="destination-distance">1.4 km</div>
+          </div>
+          <div id="route-dots" class="route-dots"></div>
+          <div class="destination-note" id="destination-note">A place that stayed</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="environment-card glass">
+            <div class="env-main">
+              <span id="clock" class="clock">16:42</span>
+              <span id="weather" class="weather">CLEAR</span>
+            </div>
+            <div class="env-sub"><span id="temperature">14°</span><span class="hud-eyebrow-dot"></span><span>MILE <span id="mile-count">000</span></span></div>
+          </div>
+          <div class="compass-card glass" title="Direction to next destination">
+            <div class="compass-ring">
+              <span class="compass-n">N</span>
+              <span class="compass-e">E</span>
+              <span class="compass-s">S</span>
+              <span class="compass-w">W</span>
+              <div id="compass-arrow" class="compass-arrow"></div>
+              <div class="compass-center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="speed-card glass">
+          <svg class="speed-gauge" viewBox="0 0 200 118" aria-hidden="true">
+            <path class="speed-track" d="M 20 100 A 80 80 0 0 1 180 100" />
+            <path id="speed-arc" class="speed-arc" d="M 20 100 A 80 80 0 0 1 180 100" />
+          </svg>
+          <div class="speed-readout">
+            <span id="speed-number">0</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+          <div class="speed-meta">
+            <span id="gear">N</span>
+            <span class="speed-meta-line"></span>
+            <span id="surface">ASPHALT</span>
+          </div>
+        </div>
+
+        <div class="control-ribbon glass">
+          <span class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>DRIVE</span></span>
+          <span class="key-row"><kbd>SPACE</kbd><span>HANDBRAKE</span></span>
+          <span class="key-row"><kbd>C</kbd><span>CAMERA</span></span>
+          <span class="key-row"><kbd>M</kbd><span>RADIO</span></span>
+          <span class="key-row"><kbd>E</kbd><span>MILO</span></span>
+          <span class="key-row"><kbd>ESC</kbd><span>PAUSE</span></span>
+        </div>
+
+        <button id="mini-radio" class="radio-mini glass" title="Open radio (M)">
+          <img id="mini-cover" class="mini-cover" alt="" />
+          <span class="mini-copy">
+            <span class="mini-eyebrow">AFTERMILES FM · <span id="mini-frequency">87.9</span></span>
+            <span id="mini-title" class="mini-title">Miles of Dust</span>
+            <span id="mini-artist" class="mini-artist">Aftermiles</span>
+          </span>
+          <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <kbd>M</kbd>
+        </button>
+      </div>
+
+      <div id="prompt" class="prompt hidden"><kbd id="prompt-key">E</kbd><span id="prompt-text"></span></div>
+      <div id="toast" class="toast hidden"></div>
+      <div id="location-banner" class="location-banner">
+        <span id="location-kicker">SOMEWHERE QUIET</span>
+        <strong id="location-title">Forgotten Countryside</strong>
+      </div>
+      <div id="arrival-flash" class="arrival-flash"></div>
+    </div>
+
+    <!-- ============================================================ MENU -->
+    <div id="menu" class="screen menu-screen">
+      <div class="menu-wash"></div>
+      <div class="menu-inner">
+        <header class="menu-top">
+          <div class="brand-line"><span class="brand-dot"></span><span>A ROAD GAME IN FOUR MILES</span></div>
+          <div class="menu-time" id="menu-time">SOMEWHERE · 16:42</div>
+        </header>
+
+        <main class="menu-main">
+          <div class="menu-title-wrap">
+            <div class="menu-eyebrow">A QUIET ROAD TRIP</div>
+            <h1 class="menu-title">AFTER<span class="title-light">MILES</span></h1>
+            <p class="menu-sub">The road is long, the radio still works, and Milo is coming with you.</p>
+          </div>
+
+          <nav class="menu-actions" aria-label="Main menu">
+            <button id="btn-start" class="menu-button menu-button-primary">
+              <span class="menu-button-number">01</span>
+              <span class="menu-button-label">START JOURNEY</span>
+              <span class="menu-button-arrow">→</span>
+            </button>
+            <button id="btn-menu-music" class="menu-button">
+              <span class="menu-button-number">02</span>
+              <span class="menu-button-label">MUSIC</span>
+              <span class="menu-button-arrow">↗</span>
+            </button>
+            <button id="btn-menu-settings" class="menu-button">
+              <span class="menu-button-number">03</span>
+              <span class="menu-button-label">SETTINGS</span>
+              <span class="menu-button-arrow">→</span>
+            </button>
+            <button id="btn-quit" class="menu-button menu-button-muted">
+              <span class="menu-button-number">04</span>
+              <span class="menu-button-label">QUIT</span>
+              <span class="menu-button-arrow">×</span>
+            </button>
+          </nav>
+        </main>
+
+        <footer class="menu-bottom">
+          <p class="menu-quote">“The radio remembers what the road forgets.”</p>
+          <div class="menu-footer-right">
+            <span>WASD / ARROWS TO DRIVE</span>
+            <span>HEADPHONES RECOMMENDED</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ============================================================ PAUSE -->
+    <div id="pause" class="screen modal-screen hidden">
+      <div class="modal-card pause-card">
+        <div class="panel-eyebrow">THE ENGINE IS TICKING</div>
+        <h2 class="panel-title">PAUSED</h2>
+        <p class="panel-copy">Let the miles wait. They are not going anywhere.</p>
+        <div class="stack-actions">
+          <button id="btn-resume" class="button button-solid">RESUME THE ROAD <span>→</span></button>
+          <button id="btn-pause-music" class="button">RADIO</button>
+          <button id="btn-pause-settings" class="button">SETTINGS</button>
+          <button id="btn-pause-quit" class="button button-danger">END JOURNEY</button>
+        </div>
+        <div class="panel-foot">ESC TO RESUME</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ RADIO -->
+    <div id="radio" class="screen modal-screen hidden">
+      <div class="modal-card radio-card">
+        <header class="panel-header">
+          <div>
+            <div class="panel-eyebrow">AFTERMILES FM · 87.9</div>
+            <h2 class="panel-title">RADIO</h2>
+          </div>
+          <div class="panel-header-actions">
+            <span class="panel-tag">ORIGINAL SOUNDTRACK</span>
+            <button class="close-button" data-close-radio aria-label="Close radio">ESC <span>×</span></button>
+          </div>
+        </header>
+
+        <div class="radio-body">
+          <section class="now-playing">
+            <div class="cover-shell">
+              <img id="np-cover" class="np-cover" alt="Album artwork" />
+              <div class="cover-gloss"></div>
+              <div class="vinyl-peek"></div>
+            </div>
+            <div class="np-info">
+              <div class="eyebrow-row"><span class="panel-eyebrow">NOW PLAYING</span><span id="np-source" class="panel-tag">BUILT-IN</span></div>
+              <h3 id="np-title" class="np-title">Miles of Dust</h3>
+              <div id="np-artist" class="np-artist">Aftermiles</div>
+              <div class="progress-track"><div id="np-progress" class="progress-fill"></div></div>
+              <div class="progress-labels"><span id="np-elapsed">0:00</span><span id="np-duration">3:36</span></div>
+              <div class="transport-row">
+                <button id="btn-shuffle" class="transport-button" title="Shuffle">SHUFFLE</button>
+                <button id="btn-prev" class="transport-button transport-icon" title="Previous track">◀</button>
+                <button id="btn-play" class="play-button" title="Play or pause"><span id="play-icon">▶</span></button>
+                <button id="btn-next" class="transport-button transport-icon" title="Next track">▶</button>
+                <div class="volume-control">
+                  <span class="volume-label">VOL</span>
+                  <input id="music-volume" class="range" type="range" min="0" max="1" step="0.01" value="0.72" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="playlist-panel">
+            <div class="playlist-head">
+              <span class="panel-eyebrow">PLAYLIST · <span id="playlist-count">15 TRACKS</span></span>
+              <label class="upload-button" for="file-input">+ ADD TAPE<input id="file-input" type="file" accept="audio/*" multiple hidden /></label>
+            </div>
+            <div id="playlist-list" class="playlist-list"></div>
+          </section>
+        </div>
+
+        <footer class="radio-footer">
+          <div class="spotify-card">
+            <div class="spotify-mark">SPOTIFY</div>
+            <div class="spotify-copy">
+              <strong>Shutting Down</strong>
+              <span>blazed · the track that started the drive</span>
+            </div>
+            <button id="btn-spotify-embed" class="button button-small">EMBED PLAYER</button>
+            <a id="btn-spotify-open" class="button button-small button-quiet" href="https://open.spotify.com/track/3k4VbUjwrPIPof5s0l1GdV" target="_blank" rel="noopener">OPEN IN SPOTIFY ↗</a>
+          </div>
+          <div id="spotify-embed-wrap" class="spotify-embed-wrap hidden">
+            <iframe id="spotify-embed" title="Spotify player — Shutting Down by blazed" src="https://open.spotify.com/embed/track/3k4VbUjwrPIPof5s0l1GdV?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          </div>
+          <p class="radio-note">The 15 built-in tracks are original, synthesised for AFTERMILES. The Spotify reference is played through Spotify's official embed and is not redistributed with the game.</p>
+        </footer>
+      </div>
+    </div>
+
+    <!-- ============================================================ SETTINGS -->
+    <div id="settings" class="screen modal-screen hidden">
+      <div class="modal-card settings-card">
+        <header class="panel-header">
+          <div>
+            <div class="panel-eyebrow">SMALL COMFORTS</div>
+            <h2 class="panel-title">SETTINGS</h2>
+          </div>
+          <button id="btn-close-settings" class="close-button">ESC <span>×</span></button>
+        </header>
+        <div class="settings-grid">
+          <section class="settings-section">
+            <div class="settings-heading">SOUND</div>
+            <label class="setting"><span>MASTER</span><input id="set-master" class="range" type="range" min="0" max="1" step="0.01" value="0.82" /></label>
+            <label class="setting"><span>MUSIC</span><input id="set-music" class="range" type="range" min="0" max="1" step="0.01" value="0.72" /></label>
+            <label class="setting"><span>ENGINE</span><input id="set-engine" class="range" type="range" min="0" max="1" step="0.01" value="0.7" /></label>
+            <label class="setting"><span>WIND &amp; WORLD</span><input id="set-ambient" class="range" type="range" min="0" max="1" step="0.01" value="0.7" /></label>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-heading">LIGHT &amp; WEATHER</div>
+            <label class="setting"><span>TIME OF DAY</span>
+              <select id="set-time" class="select">
+                <option value="golden">Golden hour</option>
+                <option value="dusk">Dusk</option>
+                <option value="night">Night</option>
+                <option value="day">Afternoon</option>
+              </select>
+            </label>
+            <label class="setting"><span>WEATHER</span>
+              <select id="set-weather" class="select">
+                <option value="auto">Changing</option>
+                <option value="clear">Clear</option>
+                <option value="mist">Mist</option>
+                <option value="rain">Rain</option>
+              </select>
+            </label>
+            <label class="setting"><span>GRAPHICS</span>
+              <select id="set-quality" class="select">
+                <option value="high">High</option>
+                <option value="balanced">Balanced</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+            <label class="setting setting-toggle"><span>CAMERA MOVEMENT</span><input id="set-shake" type="checkbox" checked /></label>
+          </section>
+
+          <section class="settings-section settings-wide">
+            <div class="settings-heading">ABOUT</div>
+            <p class="settings-copy">AFTERMILES is a small browser road trip about distance, memory and a broken handheld toy. No missions. No zombies. Just the next mile.</p>
+            <div class="credit-line">CC0 environment assets by <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> and <a href="https://poly.pizza" target="_blank" rel="noopener">Quaternius / Poly Pizza</a>. Original soundtrack. Spotify used through its official embed.</div>
+          </section>
+        </div>
+        <div class="panel-foot">CHANGES APPLY IMMEDIATELY</div>
+      </div>
+    </div>
+
+    <!-- ============================================================ MILO -->
+    <div id="milo-panel" class="screen modal-screen milo-screen hidden">
+      <div class="modal-card milo-card">
+        <div class="milo-copy">
+          <div class="panel-eyebrow">IN YOUR HAND</div>
+          <h2 class="panel-title milo-title">MILO</h2>
+          <p class="milo-text">A little cracked handheld toy. Some of the buttons still click. The screen still remembers the face.</p>
+          <div class="milo-facts">
+            <div><span>FOUND</span><b>Sometime before the road</b></div>
+            <div><span>BATTERY</span><b id="milo-battery">LOW, BUT HOLDING</b></div>
+          </div>
+          <div class="milo-instructions">
+            <span><b>DRAG</b> to turn</span>
+            <span><b>1 · 2 · 3</b> buttons</span>
+            <span><b>E / ESC</b> put back</span>
+          </div>
+          <div class="milo-button-row">
+            <button class="milo-press" data-milo-button="0">1</button>
+            <button class="milo-press" data-milo-button="1">2</button>
+            <button class="milo-press" data-milo-button="2">3</button>
+            <button id="milo-reset" class="button button-small">TURN OVER</button>
+          </div>
+          <button id="btn-milo-close" class="button button-solid milo-close">PUT MILO BACK <span>→</span></button>
+        </div>
+        <div class="milo-view">
+          <div id="milo-canvas-wrap" class="milo-canvas-wrap"></div>
+          <div class="milo-view-glow"></div>
+          <div class="milo-view-caption">HOLDING SOMETHING SMALL</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ ARRIVAL -->
+    <div id="arrival" class="screen arrival-screen hidden">
+      <div class="arrival-wash"></div>
+      <div class="arrival-content">
+        <div id="arrival-mile" class="arrival-mile">MILE 01 · OLD VILLAGE</div>
+        <div class="arrival-rule"></div>
+        <h2 id="arrival-name" class="arrival-name">Old Village</h2>
+        <p id="arrival-description" class="arrival-description">Houses with no lights. A petrol station with no petrol. The road passes through anyway.</p>
+        <div id="arrival-stats" class="arrival-stats">15.0 KM DRIVEN · 17:03</div>
+        <button id="arrival-continue" class="button button-solid arrival-button">CONTINUE THE ROAD <span>→</span></button>
+        <button id="arrival-pause" class="button arrival-pause">STAY A MOMENT</button>
+      </div>
+      <div class="arrival-horizon"></div>
+    </div>
+
+    <!-- ============================================================ QUIT -->
+    <div id="quit" class="screen modal-screen hidden">
+      <div class="modal-card quit-card">
+        <div class="panel-eyebrow">THE ENGINE TICKS AS IT COOLS</div>
+        <h2 class="panel-title">THE ROAD WAITS.</h2>
+        <p class="panel-copy">You can close this tab whenever you are ready. AFTERMILES will be here when you come back.</p>
+        <button id="btn-quit-return" class="button button-solid">RETURN TO THE ROAD <span>→</span></button>
+      </div>
+    </div>
+
+    <!-- ============================================================ LOADING -->
+    <div id="loading" class="screen loading-screen">
+      <div class="loading-inner">
+        <div class="loading-brand">AFTER<span>MILES</span></div>
+        <div class="loading-quote">Listening to the road…</div>
+        <div class="loading-track"><div id="loading-bar" class="loading-bar"></div></div>
+        <div class="loading-meta"><span id="loading-message">Waking the road</span><span id="loading-percent">0%</span></div>
+      </div>
+      <div class="loading-foot">A SMALL GAME ABOUT GOING SOMEWHERE</div>
+    </div>
+
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
