@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+assets-src/
+archive-v1/
+*.bak
+.vite/
+*.log
+.env
+.env.*
+public/downloads/*.zip

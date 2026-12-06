@@ -1,0 +1,82 @@
+[
+  {
+    "index": 1,
+    "title": "The Road North",
+    "file": "01_the_road_north.mp3",
+    "duration": 72,
+    "mood": "",
+    "bytes": 1729842
+  },
+  {
+    "index": 2,
+    "title": "Harlow, Empty",
+    "file": "02_harlow_empty.mp3",
+    "duration": 66,
+    "mood": "",
+    "bytes": 1585645
+  },
+  {
+    "index": 3,
+    "title": "The Garage at Dusk",
+    "file": "03_harlow_garage.mp3",
+    "duration": 60,
+    "mood": "",
+    "bytes": 1441454
+  },
+  {
+    "index": 4,
+    "title": "MILO's Little Face",
+    "file": "04_milos_face.mp3",
+    "duration": 55,
+    "mood": "",
+    "bytes": 1321709
+  },
+  {
+    "index": 5,
+    "title": "Last Good Summer",
+    "file": "05_last_good_summer.mp3",
+    "duration": 70,
+    "mood": "",
+    "bytes": 1681569
+  },
+  {
+    "index": 6,
+    "title": "Rain on the Roof",
+    "file": "06_rain_on_the_roof.mp3",
+    "duration": 82,
+    "mood": "",
+    "bytes": 1969961
+  },
+  {
+    "index": 7,
+    "title": "Toll Road",
+    "file": "07_toll_road.mp3",
+    "duration": 64,
+    "mood": "",
+    "bytes": 1537366
+  },
+  {
+    "index": 8,
+    "title": "Something We Carry",
+    "file": "08_something_we_carry.mp3",
+    "duration": 74,
+    "mood": "",
+    "bytes": 1777493
+  },
+  {
+    "index": 9,
+    "title": "Night Drive",
+    "file": "09_night_drive.mp3",
+    "duration": 70,
+    "mood": "",
+    "bytes": 1681564
+  },
+  {
+    "index": 10,
+    "title": "Eden, Maybe",
+    "file": "10_eden_maybe.mp3",
+    "duration": 76,
+    "mood": "",
+    "bytes": 1825760
+  }
+]

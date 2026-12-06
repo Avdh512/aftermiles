@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#0b0d0b" />
+  <title>AFTERMILES — a road north</title>
+  <link rel="preload" href="/src/style.css" as="style" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="canvas-wrap"></div>
+
+    <div id="hud" class="hud">
+      <div id="objective" class="objective">
+        <div class="eyebrow">CURRENT OBJECTIVE</div>
+        <div id="objective-text">Find a battery and fuel for the pickup.</div>
+        <div id="objective-meta" class="objective-meta"></div>
+      </div>
+
+      <div id="map-readout" class="map-readout">
+        <div id="compass" class="compass">
+          <span class="compass-tick" id="compass-card">N</span>
+          <span class="compass-arrow" id="compass-arrow">◆</span>
+        </div>
+        <div id="clock" class="clock">DAY 1 &nbsp;·&nbsp; 09:30</div>
+        <div id="now-playing" class="now-playing hidden"><span class="note">♪</span><span id="now-playing-text"></span></div>
+      </div>
+
+      <div class="crosshair" id="crosshair"><span></span></div>
+
+      <div id="prompt" class="prompt"><kbd>E</kbd><span id="prompt-text"></span></div>
+
+      <div id="toasts" class="toasts"></div>
+
+      <div id="vitals" class="vitals">
+        <div class="vital">
+          <span class="vital-label">HEALTH</span>
+          <div class="bar"><i id="bar-health"></i></div>
+          <span class="vital-num" id="num-health">86</span>
+        </div>
+        <div class="vital">
+          <span class="vital-label">FOOD</span>
+          <div class="bar"><i id="bar-food" class="amber"></i></div>
+          <span class="vital-num" id="num-food">72</span>
+        </div>
+        <div class="vital">
+          <span class="vital-label">WATER</span>
+          <div class="bar"><i id="bar-water" class="blue"></i></div>
+          <span class="vital-num" id="num-water">64</span>
+        </div>
+      </div>
+
+      <div id="vehicle-hud" class="vehicle-hud hidden">
+        <div class="speed"><span id="speed-number">0</span><small>KM/H</small></div>
+        <div class="vehicle-mini">
+          <div><span>FUEL</span><b id="v-fuel">0%</b></div>
+          <div><span>BATTERY</span><b id="v-battery">0%</b></div>
+          <div><span>ENGINE</span><b id="v-engine">78%</b></div>
+        </div>
+      </div>
+
+      <div id="interaction-hint" class="interaction-hint">Click to look around</div>
+    </div>
+
+    <div id="menu" class="screen menu-screen">
+      <div class="menu-inner">
+        <div class="menu-kicker">A ROAD GAME IN THREE ACTS</div>
+        <h1>AFTERMILES</h1>
+        <p class="menu-sub">Sometimes the things we carry are more important than the places we are going.</p>
+        <div class="menu-actions">
+          <button id="btn-new" class="btn primary">BEGIN THE JOURNEY</button>
+          <button id="btn-continue" class="btn">CONTINUE</button>
+          <button id="btn-soundtrack" class="btn">SOUNDTRACK</button>
+        </div>
+        <div class="menu-downloads">
+          <a href="/downloads/aftermiles-soundtrack.zip" download>Download the 10-track score (.zip)</a>
+          <span>·</span>
+          <a href="/downloads/aftermiles-web.zip" download>Download the game (.zip)</a>
+        </div>
+        <div class="menu-controls">
+          <span><kbd>WASD</kbd> move</span><span><kbd>Mouse</kbd> look</span><span><kbd>E</kbd> interact</span>
+          <span><kbd>Shift</kbd> run</span><span><kbd>Tab</kbd> pack</span><span><kbd>J</kbd> journal</span><span><kbd>C</kbd> map</span><span><kbd>T</kbd> camera</span>
+        </div>
+        <div class="menu-foot">No zombies. No superpowers. Just a pickup, a road, and a small broken toy.</div>
+      </div>
+    </div>
+
+    <div id="pause" class="screen pause-screen hidden">
+      <div class="pause-inner">
+        <div class="eyebrow amber">AFTERMILES</div>
+        <h2>PAUSED</h2>
+        <div class="menu-actions">
+          <button id="btn-resume" class="btn primary">RESUME</button>
+          <button id="btn-save" class="btn">SAVE JOURNEY</button>
+          <button id="btn-load" class="btn">LOAD JOURNEY</button>
+          <button id="btn-map" class="btn">MAP</button>
+          <button id="btn-settings" class="btn">SETTINGS</button>
+          <button id="btn-soundtrack-pause" class="btn">SOUNDTRACK</button>
+          <button id="btn-quit" class="btn danger">ABANDON ROAD</button>
+        </div>
+        <div class="pause-foot">Esc to resume</div>
+      </div>
+    </div>
+
+    <div id="pack" class="screen panel pack hidden">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">PACK</div>
+          <h3>What you carry</h3>
+        </div>
+        <div class="panel-meta" id="pack-count">3 / 20</div>
+        <button class="close-panel" data-close="pack">✕</button>
+      </div>
+      <div class="pack-body">
+        <div id="pack-grid" class="pack-grid"></div>
+        <div class="pack-detail">
+          <div id="item-visual" class="item-visual"></div>
+          <div class="eyebrow" id="item-category">RESOURCE</div>
+          <h4 id="item-name">Water Bottle</h4>
+          <p id="item-desc">A dented steel bottle.</p>
+          <div class="item-actions">
+            <button id="btn-use-item" class="btn compact">USE</button>
+            <button id="btn-drop-item" class="btn compact ghost">DROP</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-foot"><span><kbd>Tab</kbd> close</span><span>Every item is a decision.</span></div>
+    </div>
+
+    <div id="journal" class="screen panel journal hidden">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">JOURNAL</div>
+          <h3>Things worth keeping</h3>
+        </div>
+        <div class="panel-meta" id="journal-count">0 entries</div>
+        <button class="close-panel" data-close="journal">✕</button>
+      </div>
+      <div class="journal-body">
+        <div id="journal-list" class="journal-list"></div>
+        <div class="journal-reader">
+          <div class="eyebrow" id="jr-kicker">SELECT AN ENTRY</div>
+          <h4 id="jr-title"></h4>
+          <div id="jr-image" class="journal-image hidden"></div>
+          <p id="jr-body">The pages are still blank.</p>
+        </div>
+      </div>
+      <div class="panel-foot"><span><kbd>J</kbd> close</span><span>Paper remembers.</span></div>
+    </div>
+
+    <div id="vehicle-panel" class="screen panel vehicle-panel hidden">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">THE PICKUP</div>
+          <h3>A 1980s survivor</h3>
+        </div>
+        <div class="panel-meta" id="truck-location">INSPECTION</div>
+        <button class="close-panel" data-close="vehicle">✕</button>
+      </div>
+      <div class="vehicle-body">
+        <div class="vehicle-diagram">
+          <div class="truck-outline">
+            <span class="truck-part cab"></span><span class="truck-part bed"></span><span class="truck-part wheel w1"></span><span class="truck-part wheel w2"></span><span class="truck-part wheel w3"></span><span class="truck-part wheel w4"></span>
+            <span id="truck-status-label" class="truck-status-label">ENGINE OFF</span>
+          </div>
+          <div class="vehicle-note" id="vehicle-note">The keys are in the ignition. Nothing happens.</div>
+        </div>
+        <div class="vehicle-stats">
+          <div class="stat-row"><span>BATTERY</span><div class="bar"><i id="stat-battery"></i></div><b id="stat-battery-num">0%</b></div>
+          <div class="stat-row"><span>FUEL</span><div class="bar"><i id="stat-fuel" class="amber"></i></div><b id="stat-fuel-num">0%</b></div>
+          <div class="stat-row"><span>ENGINE</span><div class="bar"><i id="stat-engine"></i></div><b id="stat-engine-num">78%</b></div>
+          <div class="stat-row"><span>TIRES</span><div class="bar"><i id="stat-tyres"></i></div><b id="stat-tyres-num">66%</b></div>
+          <div class="stat-row"><span>BODY</span><div class="bar"><i id="stat-body"></i></div><b id="stat-body-num">52%</b></div>
+          <div class="vehicle-actions">
+            <button id="btn-install-battery" class="btn compact">INSTALL BATTERY</button>
+            <button id="btn-add-fuel" class="btn compact">ADD FUEL</button>
+            <button id="btn-truck-radio" class="btn compact ghost">RADIO: OFF</button>
+            <button id="btn-start-engine" class="btn compact primary">START ENGINE</button>
+          </div>
+          <div class="vehicle-hint" id="vehicle-hint"></div>
+        </div>
+      </div>
+      <div class="panel-foot"><span><kbd>V</kbd> close</span><span>She'll run rough. She always did.</span></div>
+    </div>
+
+    <div id="settings" class="screen panel settings hidden">
+      <div class="panel-head">
+        <div><div class="eyebrow">SETTINGS</div><h3>Small comforts</h3></div>
+        <button class="close-panel" data-close="settings">✕</button>
+      </div>
+      <div class="settings-body">
+        <label class="setting-row"><span>Head bob</span><input type="checkbox" id="set-bob" checked /></label>
+        <label class="setting-row"><span>Camera sensitivity</span><input type="range" id="set-sens" min="0.5" max="2" step="0.1" value="1" /></label>
+        <label class="setting-row"><span>Master audio</span><input type="range" id="set-audio" min="0" max="1" step="0.05" value="0.7" /></label>
+        <label class="setting-row"><span>Music</span><input type="range" id="set-music" min="0" max="1" step="0.05" value="0.7" /></label>
+        <label class="setting-row"><span>Render scale</span><input type="range" id="set-scale" min="0.6" max="1.2" step="0.1" value="1" /></label>
+        <label class="setting-row"><span>Graphics preset</span>
+          <select id="set-preset" class="setting-select">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <label class="setting-row"><span>Fullscreen</span><button id="btn-fullscreen" class="btn compact">TOGGLE</button></label>
+      </div>
+      <div class="panel-foot"><span>Esc to close</span><span>Built for quiet evenings.</span></div>
+    </div>
+
+    <div id="map" class="screen panel map hidden">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">MAP</div>
+          <h3>The road so far</h3>
+        </div>
+        <div class="panel-meta" id="map-meta">NORTH ↑</div>
+        <button class="close-panel" data-close="map">✕</button>
+      </div>
+      <div class="map-body">
+        <div class="map-canvas-wrap"><canvas id="map-canvas" width="720" height="900"></canvas></div>
+        <aside class="map-side">
+          <div class="eyebrow">LEGEND</div>
+          <div class="map-key"><span class="swatch player"></span> You</div>
+          <div class="map-key"><span class="swatch truck"></span> The pickup</div>
+          <div class="map-key"><span class="swatch quest"></span> Objective</div>
+          <div class="map-key"><span class="swatch place"></span> Somewhere</div>
+          <div class="map-divider"></div>
+          <div class="eyebrow">NOTES</div>
+          <p id="map-notes">The highway runs north. Everything else is a detour.</p>
+        </aside>
+      </div>
+      <div class="panel-foot"><span><kbd>C</kbd> close</span><span>North is up. The gold diamond is where you are going.</span></div>
+    </div>
+
+    <div id="soundtrack" class="screen panel soundtrack hidden">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">ORIGINAL SCORE · CC0</div>
+          <h3>The Road North</h3>
+        </div>
+        <div class="panel-meta" id="ost-meta">10 PIECES</div>
+        <button class="close-panel" data-close="soundtrack">✕</button>
+      </div>
+      <div class="ost-body">
+        <div class="ost-main">
+          <div class="ost-now">
+            <div class="ost-art"><span>AFTER<br/>MILES</span></div>
+            <div class="ost-now-copy">
+              <div class="eyebrow amber" id="ost-state">PAUSED</div>
+              <h4 id="ost-title">The Road North</h4>
+              <div class="ost-controls">
+                <button id="ost-prev" class="btn compact ghost">◀ PREV</button>
+                <button id="ost-toggle" class="btn compact primary">PLAY</button>
+                <button id="ost-next" class="btn compact ghost">NEXT ▶</button>
+                <button id="ost-shuffle" class="btn compact ghost">SHUFFLE: OFF</button>
+                <button id="ost-repeat" class="btn compact ghost">REPEAT: OFF</button>
+              </div>
+              <div class="ost-progress"><i id="ost-progress"></i></div>
+            </div>
+          </div>
+          <div id="ost-list" class="ost-list"></div>
+        </div>
+        <aside class="ost-side">
+          <div class="eyebrow">YOUR MUSIC</div>
+          <p>Add your own files, or open the reference track in Spotify. Local tracks never leave this browser.</p>
+          <label class="btn compact ost-file">ADD LOCAL TRACKS<input id="ost-file" type="file" accept="audio/*" multiple hidden /></label>
+          <a class="btn compact" href="https://open.spotify.com/track/3k4VbUjwrPIPof5s0l1GdV" target="_blank" rel="noopener">OPEN REFERENCE ON SPOTIFY</a>
+          <div class="eyebrow" style="margin-top:8px">DOWNLOADS</div>
+          <p>Ten pieces written for this road, plus the full SFX set. Original synthesis — no samples, no streams.</p>
+          <a class="btn compact" href="/downloads/aftermiles-soundtrack.zip" download>SOUNDTRACK + SFX .ZIP</a>
+          <a class="btn compact" href="/downloads/aftermiles-web.zip" download>PLAYABLE BUILD .ZIP</a>
+          <div class="ost-note">
+            The Spotify link you sent is kept as a mood reference only. It is not bundled; these are original, licence-safe works.
+          </div>
+          <div class="ost-licence">CC0 1.0 · AFTERMILES</div>
+        </aside>
+      </div>
+      <div class="panel-foot"><span><kbd>N</kbd> next track &nbsp; <kbd>P</kbd> previous</span><span>Turn it up when the road is empty.</span></div>
+    </div>
+
+    <div id="milo" class="screen milo-screen hidden">
+      <div class="milo-vignette"></div>
+      <div class="milo-copy">
+        <div class="eyebrow amber">IN YOUR HAND</div>
+        <h2>MILO</h2>
+        <p>You don't know why you still carry it.<br/>You just do.</p>
+        <div class="milo-buttons">
+          <span><kbd>Drag</kbd> turn</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> buttons</span><span><kbd>E</kbd> put away</span>
+        </div>
+      </div>
+      <div id="milo-canvas-wrap" class="milo-canvas-wrap"></div>
+      <div id="milo-status" class="milo-status">BATTERY 78%</div>
+    </div>
+
+    <div id="vignette" class="vignette"></div>
+    <div id="grain" class="grain"></div>
+    <div id="loading" class="screen loading-screen"><div class="loading-inner"><div class="eyebrow amber">AFTERMILES</div><div class="loading-bar"><i></i></div><span>Listening to the road…</span></div></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
