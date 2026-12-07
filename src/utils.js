@@ -105,7 +105,7 @@ export function canvasTexture(
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeat[0], repeat[1]);
   if (renderer) {
-    tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
   }
   tex.magFilter = filter;
   tex.minFilter = THREE.LinearMipmapLinearFilter;

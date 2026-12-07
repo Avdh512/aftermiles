@@ -387,15 +387,21 @@ export class Milo {
     this.camera.lookAt(0, -0.02, 0);
 
     this.wrap = document.getElementById('milo-canvas-wrap');
-    this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-    this.renderer.setClearColor(0x000000, 0);
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.28;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    if (this.wrap) this.wrap.appendChild(this.renderer.domElement);
-    this.resize();
+    this.renderer = null;
     window.addEventListener('resize', () => this.resize());
+  }
+
+  ensureRenderer() {
+    if (this.renderer || !this.wrap) return;
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false });
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.28;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    this.wrap.appendChild(renderer.domElement);
+    this.renderer = renderer;
+    this.resize();
   }
 
   resize() {
@@ -404,7 +410,7 @@ export class Milo {
     const h = Math.max(1, this.wrap.clientHeight);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h, false);
+    if (this.renderer) this.renderer.setSize(w, h, false);
   }
 
   statusText() {
@@ -416,6 +422,7 @@ export class Milo {
     const changed = this.open !== open;
     this.open = !!open;
     if (open) {
+      this.ensureRenderer();
       this.resize();
       this.model.resetRotation();
       this.model.yaw = 0.12;
@@ -472,6 +479,8 @@ export class Milo {
       if (this.open && Math.random() < 0.55) this.model.press(Math.floor(Math.random() * 3), false);
     }
     if (this.open) {
+      this.ensureRenderer();
+      if (!this.renderer) return;
       const w = this.wrap ? Math.max(1, this.wrap.clientWidth) : 1;
       const h = this.wrap ? Math.max(1, this.wrap.clientHeight) : 1;
       const size = this.renderer.getSize(new THREE.Vector2());

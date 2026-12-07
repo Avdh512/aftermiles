@@ -54,8 +54,8 @@ class Game {
   }
 
   async init() {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.0));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -71,9 +71,12 @@ class Game {
 
     await new Promise((r) => setTimeout(r, 30));
 
-    const textureSets = await loadTextures(this.renderer);
+    const [textureSets, assets] = await Promise.all([
+      loadTextures(this.renderer),
+      loadGameAssets(this.renderer),
+    ]);
     this.materials = createMaterials(this.renderer, textureSets);
-    this.assets = await loadGameAssets(this.renderer);
+    this.assets = assets;
     if (this.assets.env) { this.scene.environment = this.assets.env; this.scene.environmentIntensity = 0.45; }
     this.world = createWorld(this.scene, this.renderer, this.materials, this.assets);
     this.worldExtras = addWorldExtras(this.scene, this.assets, this.world.heightAt, this.materials);
@@ -135,7 +138,7 @@ class Game {
     this.scene.add(this.ambient);
     this.sun = new THREE.DirectionalLight(0xffe2b0, 3.2);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.set(1024, 1024);
     this.sun.shadow.camera.left = -40;
     this.sun.shadow.camera.right = 40;
     this.sun.shadow.camera.top = 40;
@@ -191,11 +194,12 @@ class Game {
   setupComposer() {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.28, 0.4, 1.0);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2), 0.28, 0.4, 1.0);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new SMAAPass(window.innerWidth, window.innerHeight));
     this.composer.addPass(new OutputPass());
     this.composer.setSize(window.innerWidth, window.innerHeight);
+    this.bloom.setSize(window.innerWidth / 2, window.innerHeight / 2);
   }
 
   setupWeatherDecor() {
@@ -455,6 +459,14 @@ class Game {
       case 'Space': k.jump = true; k.brake = true; break;
     }
     if (!this.started) return;
+    if (e.code === 'F3') {
+      e.preventDefault();
+      const mem = this.renderer.info.memory;
+      const ren = this.renderer.info.render;
+      console.log('[AFTERMILES] memory', mem, 'render', ren);
+      this.ui?.toast(`TEX ${mem.textures} · GEO ${mem.geometries} · CALLS ${ren.calls}`);
+      return;
+    }
     if (e.code === 'Escape') {
       e.preventDefault();
       if (this.miloOpen) { this.closeMilo(); return; }
@@ -1207,15 +1219,15 @@ class Game {
   }
 
   setRenderScale(v) {
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5) * v);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25) * v);
     this.composer.setSize(window.innerWidth, window.innerHeight);
   }
 
   applyGraphicsPreset(name) {
     const presets = {
-      low: { scale: 0.75, pixel: 1, shadows: false, bloom: 0.16, map: 1024 },
-      medium: { scale: 1, pixel: 1.5, shadows: true, bloom: 0.28, map: 2048 },
-      high: { scale: 1.1, pixel: 2, shadows: true, bloom: 0.34, map: 2048 },
+      low: { scale: 0.7, pixel: 1, shadows: false, bloom: 0.16, map: 512 },
+      medium: { scale: 1, pixel: 1.0, shadows: true, bloom: 0.28, map: 1024 },
+      high: { scale: 1.05, pixel: 1.25, shadows: true, bloom: 0.34, map: 1024 },
     };
     const p = presets[name] || presets.medium;
     this.renderer.shadowMap.enabled = p.shadows;
@@ -1225,6 +1237,7 @@ class Game {
     this.bloom.strength = p.bloom;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, p.pixel) * p.scale);
     this.composer.setSize(window.innerWidth, window.innerHeight);
+    this.bloom?.setSize(window.innerWidth / 2, window.innerHeight / 2);
     try { localStorage.setItem('aftermiles-graphics', name); } catch (error) { /* ignore */ }
     this.toast(`Graphics: ${name}.`);
   }
@@ -1242,6 +1255,7 @@ class Game {
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.composer.setSize(window.innerWidth, window.innerHeight);
+    this.bloom?.setSize(window.innerWidth / 2, window.innerHeight / 2);
   }
 }
 

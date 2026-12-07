@@ -9,59 +9,59 @@ export function assetUrl(path) {
 
 const TEXTURE_FILES = {
   asphalt: {
-    map: 'textures/asphalt_01_diffuse.jpg',
-    normalMap: 'textures/asphalt_01_nor_gl.jpg',
-    roughnessMap: 'textures/asphalt_01_rough.jpg',
+    map: 'textures/512/asphalt_01_diffuse.jpg',
+    normalMap: 'textures/256/asphalt_01_nor_gl.jpg',
+    roughnessMap: 'textures/256/asphalt_01_rough.jpg',
   },
   gravel: {
-    map: 'textures/bicolour_gravel_diffuse.jpg',
-    normalMap: 'textures/bicolour_gravel_nor_gl.jpg',
-    roughnessMap: 'textures/bicolour_gravel_rough.jpg',
+    map: 'textures/512/bicolour_gravel_diffuse.jpg',
+    normalMap: 'textures/256/bicolour_gravel_nor_gl.jpg',
+    roughnessMap: 'textures/256/bicolour_gravel_rough.jpg',
   },
   ground: {
-    map: 'textures/grass_ground_diffuse.jpg',
-    normalMap: 'textures/grass_ground_nor_gl.jpg',
-    roughnessMap: 'textures/grass_ground_rough.jpg',
+    map: 'textures/512/grass_ground_diffuse.jpg',
+    normalMap: 'textures/256/grass_ground_nor_gl.jpg',
+    roughnessMap: 'textures/256/grass_ground_rough.jpg',
   },
   forest: {
-    map: 'textures/forest_floor_diffuse.jpg',
-    normalMap: 'textures/forest_floor_nor_gl.jpg',
-    roughnessMap: 'textures/forest_floor_rough.jpg',
+    map: 'textures/512/forest_floor_diffuse.jpg',
+    normalMap: 'textures/256/forest_floor_nor_gl.jpg',
+    roughnessMap: 'textures/256/forest_floor_rough.jpg',
   },
   plaster: {
-    map: 'textures/clay_plaster_diffuse.jpg',
-    normalMap: 'textures/clay_plaster_nor_gl.jpg',
-    roughnessMap: 'textures/clay_plaster_rough.jpg',
+    map: 'textures/512/clay_plaster_diffuse.jpg',
+    normalMap: 'textures/256/clay_plaster_nor_gl.jpg',
+    roughnessMap: 'textures/256/clay_plaster_rough.jpg',
   },
   wood: {
-    map: 'textures/wood_planks_diffuse.jpg',
-    normalMap: 'textures/wood_planks_nor_gl.jpg',
-    roughnessMap: 'textures/wood_planks_rough.jpg',
+    map: 'textures/512/wood_planks_diffuse.jpg',
+    normalMap: 'textures/256/wood_planks_nor_gl.jpg',
+    roughnessMap: 'textures/256/wood_planks_rough.jpg',
   },
   darkWood: {
-    map: 'textures/dark_wooden_planks_diffuse.jpg',
-    normalMap: 'textures/dark_wooden_planks_nor_gl.jpg',
-    roughnessMap: 'textures/dark_wooden_planks_rough.jpg',
+    map: 'textures/512/dark_wooden_planks_diffuse.jpg',
+    normalMap: 'textures/256/dark_wooden_planks_nor_gl.jpg',
+    roughnessMap: 'textures/256/dark_wooden_planks_rough.jpg',
   },
   roof: {
-    map: 'textures/clay_roof_tiles_02_diffuse.jpg',
-    normalMap: 'textures/clay_roof_tiles_02_nor_gl.jpg',
-    roughnessMap: 'textures/clay_roof_tiles_02_rough.jpg',
+    map: 'textures/512/clay_roof_tiles_02_diffuse.jpg',
+    normalMap: 'textures/256/clay_roof_tiles_02_nor_gl.jpg',
+    roughnessMap: 'textures/256/clay_roof_tiles_02_rough.jpg',
   },
   metal: {
-    map: 'textures/metal_plate_diffuse.jpg',
-    normalMap: 'textures/metal_plate_nor_gl.jpg',
-    roughnessMap: 'textures/metal_plate_rough.jpg',
+    map: 'textures/512/metal_plate_diffuse.jpg',
+    normalMap: 'textures/256/metal_plate_nor_gl.jpg',
+    roughnessMap: 'textures/256/metal_plate_rough.jpg',
   },
   rust: {
-    map: 'textures/rust_coarse_01_diffuse.jpg',
-    normalMap: 'textures/rust_coarse_01_nor_gl.jpg',
-    roughnessMap: 'textures/rust_coarse_01_rough.jpg',
+    map: 'textures/512/rust_coarse_01_diffuse.jpg',
+    normalMap: 'textures/256/rust_coarse_01_nor_gl.jpg',
+    roughnessMap: 'textures/256/rust_coarse_01_rough.jpg',
   },
   concrete: {
-    map: 'textures/concrete_wall_007_diffuse.jpg',
-    normalMap: 'textures/concrete_wall_007_nor_gl.jpg',
-    roughnessMap: 'textures/concrete_wall_007_rough.jpg',
+    map: 'textures/512/concrete_wall_007_diffuse.jpg',
+    normalMap: 'textures/256/concrete_wall_007_nor_gl.jpg',
+    roughnessMap: 'textures/256/concrete_wall_007_rough.jpg',
   },
 };
 
@@ -87,7 +87,7 @@ function configureTexture(tex, kind) {
   if (!tex) return null;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = kind === 'map' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 4;
   tex.needsUpdate = true;
   return tex;
 }
@@ -114,12 +114,16 @@ export async function loadTextures(renderer, onProgress = () => {}) {
   return sets;
 }
 
+const repeatCache = new Map();
 function repeatTexture(source, x, y) {
   if (!source) return null;
+  const key = `${source.uuid}|${x}|${y}`;
+  if (repeatCache.has(key)) return repeatCache.get(key);
   const tex = source.clone();
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(x, y);
   tex.needsUpdate = true;
+  repeatCache.set(key, tex);
   return tex;
 }
 

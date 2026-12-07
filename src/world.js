@@ -148,8 +148,10 @@ export function createWorld(scene, renderer, M, assets = null) {
   }
 
   // ------------------------------------------------------------------ primitive helpers
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
   function box(parent, w, h, d, x, y, z, mat, opts = {}) {
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    const mesh = new THREE.Mesh(unitBox, mat);
+    mesh.scale.set(w, h, d);
     mesh.position.set(x, y, z);
     if (opts.rot) mesh.rotation.set(opts.rot[0] || 0, opts.rot[1] || 0, opts.rot[2] || 0);
     mesh.castShadow = opts.cast !== false;

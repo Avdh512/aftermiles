@@ -54,33 +54,3 @@ export async function loadGameAssets(renderer) {
   return asset;
 }
 
-export function makeTextureSet(loader, basePath, maps, srgbMap = 'diffuse') {
-  const set = {};
-  for (const [key, file] of Object.entries(maps)) {
-    const texture = loader.load(`${basePath}/${file}`);
-    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-    texture.colorSpace = key === srgbMap ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    texture.anisotropy = 8;
-    set[key] = texture;
-  }
-  return set;
-}
-
-export function loadPbrTextures(renderer) {
-  const loader = new THREE.TextureLoader();
-  const base = '/assets/textures';
-  const sets = {
-    grass: makeTextureSet(loader, base, { diffuse: 'grass_medium_01_diffuse.jpg', normal: 'grass_medium_01_nor_gl.jpg', roughness: 'grass_medium_01_rough.jpg' }),
-    asphalt: makeTextureSet(loader, base, { diffuse: 'asphalt_02_diffuse.jpg', normal: 'asphalt_02_nor_gl.jpg', roughness: 'asphalt_02_rough.jpg' }),
-    wood: makeTextureSet(loader, base, { diffuse: 'dark_wooden_planks_diffuse.jpg', normal: 'dark_wooden_planks_nor_gl.jpg', roughness: 'dark_wooden_planks_rough.jpg' }),
-    plaster: makeTextureSet(loader, base, { diffuse: 'plastered_wall_diffuse.jpg', normal: 'plastered_wall_nor_gl.jpg', roughness: 'plastered_wall_rough.jpg' }),
-    roof: makeTextureSet(loader, base, { diffuse: 'clay_roof_tiles_02_diffuse.jpg', normal: 'clay_roof_tiles_02_nor_gl.jpg', roughness: 'clay_roof_tiles_02_rough.jpg' }),
-    rust: makeTextureSet(loader, base, { diffuse: 'rusty_metal_02_diffuse.jpg', normal: 'rusty_metal_02_nor_gl.jpg', roughness: 'rusty_metal_02_rough.jpg' }),
-    concrete: makeTextureSet(loader, base, { diffuse: 'concrete_wall_007_diffuse.jpg', normal: 'concrete_wall_007_nor_gl.jpg', roughness: 'concrete_wall_007_rough.jpg' }),
-  };
-  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
-  for (const set of Object.values(sets)) {
-    for (const t of Object.values(set)) { t.anisotropy = maxAniso; t.needsUpdate = true; }
-  }
-  return sets;
-}
