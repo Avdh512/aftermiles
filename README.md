@@ -162,11 +162,22 @@ not bundled; that would require a licence from the rights holders.
 
 | | |
 |:--|:--|
-| **Rendering** | Three.js r180, EffectComposer, UnrealBloom, SMAA |
+| **Rendering** | Three.js r180, EffectComposer, UnrealBloom (half-res), SMAA |
 | **World** | procedural terrain, PBR Poly Haven textures, CC0 GLB props |
 | **Audio** | WebAudio synthesis, original score, local file playback |
 | **UI** | vanilla DOM/CSS, serif + monospace, no framework |
 | **Build** | Vite 7, ES modules, no backend |
+
+## ⚡ Performance / memory
+
+- Diffuse maps at **512px**, normal/roughness maps at **256px**
+- **1024²** shadow map, **1×** default pixel ratio
+- **Half-resolution bloom**, no redundant canvas MSAA
+- **Shared box geometry** for the whole procedural world (843 → 406 geometries)
+- MILO's second WebGL context is created **only when you open MILO**
+- Press **F3** in game for the live texture / geometry / draw-call readout
+
+The optimized web build is **60.5 MB** (down from 90.7 MB).
 
 ## 🚀 Run locally
 

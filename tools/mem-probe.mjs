@@ -13,9 +13,25 @@ const expr = `(() => {
   const r = g.renderer.info;
   const mem = performance.memory || {};
   let objects = 0, meshes = 0;
-  g.scene.traverse(o => { objects++; if (o.isMesh) meshes++; });
+  const tex = new Map();
+  g.scene.traverse(o => {
+    objects++; if (o.isMesh) meshes++;
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m) continue;
+      for (const k of ['map','normalMap','roughnessMap','emissiveMap','alphaMap']) {
+        const t = m[k];
+        if (t) tex.set(t.uuid, (t.image?.width || 0) + 'x' + (t.image?.height || 0));
+      }
+    }
+  });
+  const sizes = {};
+  for (const v of tex.values()) sizes[v] = (sizes[v] || 0) + 1;
   return {
     textures: r.memory.textures,
+    materialTextures: tex.size,
+    textureSizes: sizes,
     geometries: r.memory.geometries,
     calls: r.render.calls,
     triangles: r.render.triangles,
